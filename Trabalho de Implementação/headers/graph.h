@@ -18,6 +18,8 @@ private:
 public:
     Graph();
     ~Graph();
+    Graph(const Graph &) = delete;
+    Graph &operator=(const Graph &) = delete; //caso copiemos um grafo e os dois não se aoagarem quando liberarem memória tlgd
 
     vector<Node *> getNodes();
     vector<Edge *> getEdges();
