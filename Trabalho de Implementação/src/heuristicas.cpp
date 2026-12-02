@@ -136,15 +136,9 @@ SolucaoMLST construirArvore(
 string dataHoraAtual() {
     auto agora = chrono::system_clock::now();
     time_t tempoT = chrono::system_clock::to_time_t(agora);
-    tm tmLocal{};
-#if defined(_WIN32)
-    localtime_s(&tmLocal, &tempoT);
-#else
-    localtime_r(&tempoT, &tmLocal);
-#endif
+    tm *tmLocal = localtime(&tempoT);
     ostringstream oss;
-    oss << put_time(&tmLocal, "%Y-%m-%d %H:%M:%S");
-    return oss.str();
+    oss << put_time(tmLocal, "%Y-%m-%d %H:%M:%S");
 }
 
 } // namespace

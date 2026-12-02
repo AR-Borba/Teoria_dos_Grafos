@@ -3,6 +3,8 @@
 
 #include <string>
 #include <fstream>
+#include <iostream>
+#include "../headers/graph.h"
 
 using namespace std;
 
