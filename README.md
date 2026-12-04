@@ -21,7 +21,7 @@ Crie a pasta de saída, se ela não existir, e compile:
 ```powershell
 if (-not (Test-Path output)) { mkdir output }
 
-g++ -std=c++14 -O2 -o output\main.exe "Trabalho de Implementação\src\main.cpp" "Trabalho de Implementação\src\graph.cpp" "Trabalho de Implementação\src\heuristicas.cpp"
+g++ -std=c++14 -O2 -o output\main.exe "Trabalho de Implementação\src\main.cpp" "Trabalho de Implementação\src\graph.cpp" "Trabalho de Implementação\src\heuristicas.cpp" "Trabalho de Implementação\src\verificador.cpp"
 ```
 
 ### Executar
@@ -42,7 +42,8 @@ mkdir -p output
 g++ -std=c++14 -O2 -o output/main \
     "Trabalho de Implementação/src/main.cpp" \
     "Trabalho de Implementação/src/graph.cpp" \
-    "Trabalho de Implementação/src/heuristicas.cpp"
+    "Trabalho de Implementação/src/heuristicas.cpp" \
+    "Trabalho de Implementação/src/verificador.cpp"
 ```
 
 ### Executar
