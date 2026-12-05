@@ -139,6 +139,7 @@ string dataHoraAtual() {
     tm *tmLocal = localtime(&tempoT);
     ostringstream oss;
     oss << put_time(tmLocal, "%Y-%m-%d %H:%M:%S");
+    return oss.str(); // Adicionado para evitar bugs no CSV 
 }
 
 } // namespace
