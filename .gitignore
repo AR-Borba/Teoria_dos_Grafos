@@ -1,0 +1,10 @@
+# Binarios e executaveis compilados
+*.exe
+*.out
+*.o
+*.obj
+output/
+
+# CSVs temporarios gerados em testes locais
+resultados_execucoes.csv
+resumo_relatorio.csv
