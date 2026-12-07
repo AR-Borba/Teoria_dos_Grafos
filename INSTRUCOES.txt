@@ -1,0 +1,72 @@
+================================================================================
+DCC059 - TEORIA DOS GRAFOS | TRABALHO 2 DE IMPLEMENTACAO
+Tema A: Arvore Geradora com Maximo de Folhas (MLST)
+================================================================================
+
+1. AMBIENTE E COMPILACAO EM LINUX
+--------------------------------------------------------------------------------
+No terminal Linux, a partir do diretorio raiz do repositorio, compile com g++:
+
+  g++ -std=c++17 -O2 -Wall -Wextra \
+    "Trabalho de Implementacao/src/main.cpp" \
+    "Trabalho de Implementacao/src/graph.cpp" \
+    "Trabalho de Implementacao/src/heuristicas.cpp" \
+    "Trabalho de Implementacao/src/verificador.cpp" \
+    -o mlst
+
+2. EXECUCAO VIA LINHA DE COMANDO (LINUX)
+--------------------------------------------------------------------------------
+Sintaxe geral:
+  ./mlst <caminho_instancia> [modo_ou_parametros]
+
+Exemplos de uso:
+
+a) Bateria de experimentos (10 execucoes por configuracao + verificacao + CSV):
+  ./mlst "testes_manuais/instancia_1.txt"
+  ./mlst "testes_manuais/instancia_1.txt" 3
+
+  Observacao: o segundo parametro (opcional) informa o valor Max de referencia
+  da literatura para calculo automatico do desvio percentual.
+
+b) Execucao por algoritmo individual (conforme interface CLI integrada):
+  - Algoritmo Guloso (deterministico):
+      ./mlst <instancia> guloso
+
+  - Algoritmo Guloso Randomizado:
+      ./mlst <instancia> randomizado <alpha> <num_iteracoes> [seed]
+      Exemplo: ./mlst "testes_manuais/instancia_1.txt" randomizado 0.3 30 42
+
+  - Algoritmo Guloso Randomizado Reativo:
+      ./mlst <instancia> reativo <lista_alphas> <num_iteracoes> <tamanho_bloco> [seed]
+      Exemplo: ./mlst "testes_manuais/instancia_1.txt" reativo 0.1,0.3,0.5 300 30 42
+
+  - Exportacao/visualizacao da arvore solucao (pares "u v", uma aresta por linha):
+      ./mlst <instancia> --saida-solucao solucao.txt
+
+3. FORMATO DO ARQUIVO DE ENTRADA
+--------------------------------------------------------------------------------
+O leitor suporta dois formatos de grafo nao direcionado e nao ponderado:
+
+Formato 1 (com lista explicita de vertices):
+  <num_vertices> <num_arestas>
+  <id_v1>
+  ...
+  <id_vn>
+  <u1> <v1>
+  ...
+  <um> <vm>
+
+Formato 2 (padrao literatura, apenas pares de arestas):
+  <num_vertices> <num_arestas>
+  <u1> <v1>
+  ...
+  <um> <vm>
+
+4. ARQUIVOS DE SAIDA GERADOS
+--------------------------------------------------------------------------------
+- resultados_execucoes.csv : registro detalhado de cada execucao individual
+  (seed, tempo, numero de folhas, validacao e desvio percentual).
+- resumo_relatorio.csv     : consolidacao por instancia e configuracao (melhor
+  solucao em 10 execucoes, media, tempo medio e status de validacao).
+- solucao.txt (opcional)   : arestas da arvore geradora encontrada no formato
+  "u v", compativel com visualizacao no CS Academy Graph Editor.

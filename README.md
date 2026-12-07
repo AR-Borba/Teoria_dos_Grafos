@@ -1,10 +1,10 @@
 # Teoria dos Grafos
 
-Instruções para compilar e executar o projeto.
+Implementação em C++ de heurísticas construtivas para o **Problema da Árvore Geradora com Máximo de Folhas (MLST — Tema A)**, acompanhada de verificador independente de soluções e automação de experimentos.
 
 ## Requisitos
 
-- Compilador `g++` com suporte a C++14
+- Compilador `g++` com suporte a C++17
   - **Windows:** MinGW
   - **Linux:** `g++` (pacote `build-essential`)
 
@@ -21,13 +21,13 @@ Crie a pasta de saída, se ela não existir, e compile:
 ```powershell
 if (-not (Test-Path output)) { mkdir output }
 
-g++ -std=c++14 -O2 -o output\main.exe "Trabalho de Implementação\src\main.cpp" "Trabalho de Implementação\src\graph.cpp" "Trabalho de Implementação\src\heuristicas.cpp" "Trabalho de Implementação\src\verificador.cpp"  
+g++ -std=c++17 -O2 -o output\main.exe "Trabalho de Implementação\src\main.cpp" "Trabalho de Implementação\src\graph.cpp" "Trabalho de Implementação\src\heuristicas.cpp" "Trabalho de Implementação\src\verificador.cpp"
 ```
 
 ### Executar
 
 ```powershell
-.\output\main.exe dados_antigos.csv
+.\output\main.exe "testes_manuais\instancia_1.txt" 3
 ```
 
 ---
@@ -39,7 +39,7 @@ g++ -std=c++14 -O2 -o output\main.exe "Trabalho de Implementação\src\main.cpp"
 ```bash
 mkdir -p output
 
-g++ -std=c++14 -O2 -o output/main \
+g++ -std=c++17 -O2 -o output/main \
     "Trabalho de Implementação/src/main.cpp" \
     "Trabalho de Implementação/src/graph.cpp" \
     "Trabalho de Implementação/src/heuristicas.cpp" \
@@ -49,32 +49,36 @@ g++ -std=c++14 -O2 -o output/main \
 ### Executar
 
 ```bash
-./output/main dados_antigos.csv
+./output/main "testes_manuais/instancia_1.txt" 3
 ```
+
+Consulte também o arquivo `INSTRUCOES.txt` na raiz do repositório para detalhes completos dos parâmetros de cada algoritmo (Guloso, Randomizado, Reativo e modo de experimentos) e dos arquivos de saída gerados.
 
 ---
 
 ## Arquivo de entrada
 
-O caminho da instância é passado como argumento. Se for omitido, o programa procura `dados.csv` no diretório atual.
+O caminho da instância é passado como primeiro argumento (opcionalmente seguido pelo valor `Max` de referência da literatura para cálculo do desvio percentual). Se for omitido, o programa procura `dados.csv` no diretório atual.
 
-Formato do arquivo:
+Formato com lista explícita de vértices:
 
-```
-6 4
+```text
+4 5
 
-nome_no_1
-nome_no_2
-...
-nome_no_6
+A
+B
+C
+D
 
-nome_no_1    nome_no_2
-nome_no_1    nome_no_4
-...
+A    B
+B    C
+C    D
+D    A
+A    C
 ```
 
 - Primeira linha: quantidade de nós e quantidade de arestas.
-- Em seguida: os identificadores dos nós, um por linha.
+- Em seguida: os identificadores dos nós, um por linha (também é aceito o formato padrão da literatura apenas com `n m` seguido diretamente dos pares de arestas).
 - Depois: as arestas, como pares de identificadores.
 
 Linhas em branco são ignoradas e o separador entre os nós de uma aresta pode ser espaço ou tabulação.
