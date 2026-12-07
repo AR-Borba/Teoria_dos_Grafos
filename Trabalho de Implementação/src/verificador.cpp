@@ -43,8 +43,8 @@ ResultadoVerificacao verificarSolucao(
     if (n == 1) 
     {
         res.valida = arestasSolucao.empty();
-        res.numFolhasCalculado = res.valida ? 1 : 0;
-        res.motivo = res.valida ? "Solucao valida (grafo com 1 vertice)." : "Grafo com 1 vertice nao pode ter arestas.";
+        res.numFolhasCalculado = 0;
+        res.motivo = res.valida ? "Solucao valida (grafo com 1 vertice, 0 folhas)." : "Grafo com 1 vertice nao pode ter arestas.";
         if (folhasReportadas >= 0) {
             res.bateComReportado = (folhasReportadas == res.numFolhasCalculado);
         }
