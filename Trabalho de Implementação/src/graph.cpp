@@ -1,6 +1,7 @@
 #include "../headers/graph.h"
 
-static const vector<Node *> vazio;
+static const vector<Node *> vazioNodes;
+static const vector<Edge *> vazioEdges;
 
 Graph::Graph() {}
 
@@ -19,8 +20,19 @@ int Graph::indexOf(const string &id) const
     return (it == nodeIndex.end()) ? -1 : it->second;
 }
 
-vector<Node *> Graph::getNodes() { return nodes; }
-vector<Edge *> Graph::getEdges() { return edges; }
+const vector<Node *>& Graph::getNodes() const
+{
+    if (nodes.empty())
+        return vazioNodes;
+    return nodes;
+}
+
+const vector<Edge *>& Graph::getEdges() const
+{
+    if (edges.empty())
+        return vazioEdges;
+    return edges;
+}
 
 bool Graph::hasNode(const string &id) const
 {
@@ -36,7 +48,7 @@ bool Graph::hasEdge(const string &idA, const string &idB) const
         return false;
 
     for (Node *v : adj[a])
-        if (v->getId() == idB)
+        if (v != nullptr && v->getId() == idB)
             return true;
 
     return false;
@@ -46,12 +58,12 @@ bool Graph::addNode(Node no)
 {
     string id = no.getId();
 
-    if (id == "" || hasNode(id))
+    if (id.empty() || hasNode(id))
         return false;
 
     nodes.push_back(new Node(no));
     adj.push_back(vector<Node *>());
-    nodeIndex[id] = (int)nodes.size() - 1;
+    nodeIndex[id] = static_cast<int>(nodes.size()) - 1;
 
     return true;
 }
@@ -61,13 +73,13 @@ bool Graph::addEdge(const string &idA, const string &idB)
     int a = indexOf(idA);
     int b = indexOf(idB);
 
-    if (a == -1 || b == -1)   // nó inexistente
+    if (a == -1 || b == -1) // no inexistente
         return false;
 
-    if (a == b)               // laço
+    if (a == b) // laco
         return false;
 
-    if (hasEdge(idA, idB))    // aresta repetida
+    if (hasEdge(idA, idB)) // aresta repetida
         return false;
 
     edges.push_back(new Edge(*nodes[a], *nodes[b]));
@@ -82,20 +94,23 @@ bool Graph::addEdge(const Node &a, const Node &b)
     return addEdge(a.getId(), b.getId());
 }
 
-bool Graph::conected(Node *a, Node *b)
+bool Graph::conected(const Node *a, const Node *b) const
 {
+    if (a == nullptr || b == nullptr)
+        return false;
+
     return hasEdge(a->getId(), b->getId());
 }
 
-int Graph::numVertices() { return (int)nodes.size(); }
-int Graph::numArestas()  { return (int)edges.size(); }
+int Graph::numVertices() const { return static_cast<int>(nodes.size()); }
+int Graph::numArestas() const  { return static_cast<int>(edges.size()); }
 
 const vector<Node *>& Graph::getVizinhos(const string &id) const
 {
     int i = indexOf(id);
 
     if (i == -1)
-        return vazio;
+        return vazioNodes;
 
     return adj[i];
 }
