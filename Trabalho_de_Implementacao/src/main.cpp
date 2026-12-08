@@ -75,14 +75,64 @@ unsigned int gerarSeedBase() {
     return static_cast<unsigned int>(ns);
 }
 
+void exportarArestas(const SolucaoMLST &sol, ostream &saida){
+    for (size_t i = 0; i<sol.arestasArvore.size(); i++)
+        saida << sol.arestasArvore[i].first << " " << sol.arestasArvore[i].second << "\n";
+}
+
+bool salvarSolucao(const string &caminho, const SolucaoMLST &sol){
+    ofstream out(caminho);
+    if (!out.is_open()) return false;
+    exportarArestas(sol, out);
+    return true;
+}
+
 int main(int argc, char *argv[]) {
     // Uso:
     // ./programa <caminho_instancia> [Max_Literatura] [seed_base]
-    string caminho = (argc > 1) ? argv[1] : "dados.csv";
-    int literaturaMax = (argc > 2) ? stoi(argv[2]) : -1;
-    unsigned int seedBase = (argc > 3)
-        ? static_cast<unsigned int>(stoul(argv[3]))
-        : gerarSeedBase();
+    string caminho = "dados.csv";
+    int literaturaMax = -1;
+    unsigned int seedBase = 0;
+    bool seedInformada = false;
+    bool imprimirSolucao = true;
+    string arquivoSolucao = "solucao.txt";
+
+    vector<string> posicionais;
+    for (int i = 1; i < argc; ++i) {
+        string arg = argv[i];
+
+        if (arg == "--imprimir-solucao") {
+            imprimirSolucao = true;
+        } else if (arg == "--saida-solucao") {
+            if (i + 1 < argc) {
+                arquivoSolucao = argv[++i];
+            } else {
+                cerr << "Faltou o nome do arquivo apos --saida-solucao\n";
+                return 1;
+            }
+        } else if (arg == "-h" || arg == "--help") {
+            cout << "Uso: " << argv[0]
+                 << " <instancia> [Max_Literatura] [seed_base]"
+                 << " [--imprimir-solucao] [--saida-solucao <arquivo>]\n";
+            return 0;
+        } else {
+            posicionais.push_back(arg);
+        }
+    }
+
+    try {
+        if (posicionais.size() > 0) caminho = posicionais[0];
+        if (posicionais.size() > 1) literaturaMax = stoi(posicionais[1]);
+        if (posicionais.size() > 2) {
+            seedBase = static_cast<unsigned int>(stoul(posicionais[2]));
+            seedInformada = true;
+        }
+    } catch (const exception &) {
+        cerr << "Max_Literatura e seed_base devem ser numeros\n";
+        return 1;
+    }
+
+    if(!seedInformada) seedBase=gerarSeedBase();
 
     Graph g;
     carregar(caminho, g);
@@ -109,6 +159,9 @@ int main(int argc, char *argv[]) {
 
     mt19937 geradorSeeds(seedBase);
     uniform_int_distribution<unsigned int> distSeed(1, 4000000000U);
+    SolucaoMLST melhorGlobal;
+    melhorGlobal.numFolhas=-1;
+    string origemMelhor="nenhuma";
 
     // ---------------------------------------------------------
     // 1. GULOSO (10 execucoes para manter padrao de tempo e tabela)
@@ -138,9 +191,11 @@ int main(int argc, char *argv[]) {
                 cerr << "[ALERTA] Guloso exec " << exec << " falhou no verificador: " << verif.motivo << "\n";
             }
 
-            if (sol.numFolhas > resumo.melhor10) {
-                resumo.melhor10 = sol.numFolhas;
+            if (sol.numFolhas > melhorGlobal.numFolhas) {
+                melhorGlobal=sol;
+                origemMelhor="Guloso (exec " + to_string(exec) + ")";
             }
+            if (sol.numFolhas > resumo.melhor10) resumo.melhor10 = sol.numFolhas;
             somaMelhores += sol.numFolhas;
             somaTempos += tempoSeg;
 
@@ -189,9 +244,11 @@ int main(int argc, char *argv[]) {
                      << " falhou no verificador: " << verif.motivo << "\n";
             }
 
-            if (sol.numFolhas > resumo.melhor10) {
-                resumo.melhor10 = sol.numFolhas;
+            if (sol.numFolhas > melhorGlobal.numFolhas) {
+                melhorGlobal=sol;
+                origemMelhor="Randomizado alpha=" + to_string(alpha).substr(0,4) + " (exec " + to_string(exec) +")";
             }
+            if (sol.numFolhas > resumo.melhor10) resumo.melhor10 = sol.numFolhas;
             somaMelhores += sol.numFolhas;
             somaTempos += tempoSeg;
 
@@ -243,9 +300,11 @@ int main(int argc, char *argv[]) {
                 cerr << "[ALERTA] Reativo exec " << exec << " falhou no verificador: " << verif.motivo << "\n";
             }
 
-            if (sol.numFolhas > resumo.melhor10) {
-                resumo.melhor10 = sol.numFolhas;
+            if (sol.numFolhas > melhorGlobal.numFolhas) {
+                melhorGlobal = sol;
+                origemMelhor = "Reativo (exec " + to_string(exec) + ")";
             }
+            if (sol.numFolhas > resumo.melhor10) resumo.melhor10 = sol.numFolhas;
             somaMelhores += sol.numFolhas;
             somaTempos += tempoSeg;
 
@@ -266,6 +325,20 @@ int main(int argc, char *argv[]) {
              << " | Validado=" << (resumo.todasValidadas ? "SIM" : "NAO") << "\n";
     }
 
-    cout << "\nConcluido! Arquivos gerados: resultados_execucoes.csv e resumo_relatorio.csv\n";
+    cout << "\nMelhor solucao encontrada: " << melhorGlobal.numFolhas
+         << " folhas | origem: " << origemMelhor << "\n";
+
+    if (imprimirSolucao) {
+        cout << "\nArestas da arvore (formato csacademy):\n";
+        exportarArestas(melhorGlobal, cout);
+    }
+
+    if (salvarSolucao(arquivoSolucao, melhorGlobal))
+        cout << "Arvore exportada para: " << arquivoSolucao << "\n";
+    else
+        cerr << "Erro ao exportar a arvore para: " << arquivoSolucao << "\n";
+
+    cout << "\nConcluido! Arquivos gerados: resultados_execucoes.csv, "
+         << "resumo_relatorio.csv e " << arquivoSolucao << "\n";
     return 0;
 }
