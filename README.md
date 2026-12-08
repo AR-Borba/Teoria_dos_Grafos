@@ -6,9 +6,42 @@ Implementação em C++ de heurísticas construtivas para o **Problema da Árvore
 
 - Compilador `g++` com suporte a C++17
   - **Windows:** MinGW
-  - **Linux:** `g++` (pacote `build-essential`)
+  - **Linux:** `g++` e `make` (pacote `build-essential`)
 
 Todos os comandos abaixo devem ser executados a partir da raiz do projeto.
+
+---
+
+## Linux (recomendado — via Makefile)
+
+### Compilar
+
+```bash
+make
+```
+
+Alvos disponíveis no `Makefile`:
+- `make` — compila de forma incremental (gera objetos em `build/` e o executável `./mlst`).
+- `make debug` — compila com símbolos de depuração e sanitizers (`AddressSanitizer` e `UBSan`).
+- `make clean` — remove `build/` e `./mlst`.
+- `make rebuild` — limpa e recompila do zero.
+
+Alternativa compilando diretamente com `g++`:
+
+```bash
+g++ -std=c++17 -O2 -Wall -Wextra -ITrabalho_de_Implementacao/headers \
+    Trabalho_de_Implementacao/src/main.cpp \
+    Trabalho_de_Implementacao/src/graph.cpp \
+    Trabalho_de_Implementacao/src/heuristicas.cpp \
+    Trabalho_de_Implementacao/src/verificador.cpp \
+    -o mlst
+```
+
+### Executar
+
+```bash
+./mlst testes_manuais/instancia_1.txt 3
+```
 
 ---
 
@@ -21,38 +54,18 @@ Crie a pasta de saída, se ela não existir, e compile:
 ```powershell
 if (-not (Test-Path output)) { mkdir output }
 
-g++ -std=c++17 -O2 -o output\main.exe "Trabalho de Implementação\src\main.cpp" "Trabalho de Implementação\src\graph.cpp" "Trabalho de Implementação\src\heuristicas.cpp" "Trabalho de Implementação\src\verificador.cpp"
+g++ -std=c++17 -O2 -Wall -Wextra -ITrabalho_de_Implementacao\headers -o output\main.exe Trabalho_de_Implementacao\src\main.cpp Trabalho_de_Implementacao\src\graph.cpp Trabalho_de_Implementacao\src\heuristicas.cpp Trabalho_de_Implementacao\src\verificador.cpp
 ```
 
 ### Executar
 
 ```powershell
-.\output\main.exe "testes_manuais\instancia_1.txt" 3
+.\output\main.exe testes_manuais\instancia_1.txt 3
 ```
 
 ---
 
-## Linux
-
-### Compilar
-
-```bash
-mkdir -p output
-
-g++ -std=c++17 -O2 -o output/main \
-    "Trabalho de Implementação/src/main.cpp" \
-    "Trabalho de Implementação/src/graph.cpp" \
-    "Trabalho de Implementação/src/heuristicas.cpp" \
-    "Trabalho de Implementação/src/verificador.cpp"
-```
-
-### Executar
-
-```bash
-./output/main "testes_manuais/instancia_1.txt" 3
-```
-
-Consulte também o arquivo `INSTRUCOES.txt` na raiz do repositório para detalhes completos dos parâmetros de cada algoritmo (Guloso, Randomizado, Reativo e modo de experimentos) e dos arquivos de saída gerados.
+Consulte também o arquivo `INSTRUCOES.txt` na raiz do repositório para detalhes completos da execução em Linux, parâmetros e arquivos de saída gerados.
 
 ---
 

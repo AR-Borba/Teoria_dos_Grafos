@@ -5,13 +5,22 @@ Tema A: Arvore Geradora com Maximo de Folhas (MLST)
 
 1. AMBIENTE E COMPILACAO EM LINUX
 --------------------------------------------------------------------------------
-No terminal Linux, a partir do diretorio raiz do repositorio, compile com g++:
+No terminal Linux, a partir do diretorio raiz do repositorio:
 
-  g++ -std=c++17 -O2 -Wall -Wextra \
-    "Trabalho de Implementacao/src/main.cpp" \
-    "Trabalho de Implementacao/src/graph.cpp" \
-    "Trabalho de Implementacao/src/heuristicas.cpp" \
-    "Trabalho de Implementacao/src/verificador.cpp" \
+a) Compilacao via Makefile:
+  make
+
+  Outros alvos disponiveis:
+    make debug    -> compila com simbolos de depuracao e sanitizers (ASan/UBSan)
+    make clean    -> remove a pasta build/ e o executavel mlst
+    make rebuild  -> executa clean seguido de compilacao completa
+
+b) Compilacao direta com g++:
+  g++ -std=c++17 -O2 -Wall -Wextra -ITrabalho_de_Implementacao/headers \
+    Trabalho_de_Implementacao/src/main.cpp \
+    Trabalho_de_Implementacao/src/graph.cpp \
+    Trabalho_de_Implementacao/src/heuristicas.cpp \
+    Trabalho_de_Implementacao/src/verificador.cpp \
     -o mlst
 
 2. EXECUCAO VIA LINHA DE COMANDO (LINUX)
@@ -22,11 +31,13 @@ Sintaxe geral:
 Exemplos de uso:
 
 a) Bateria de experimentos (10 execucoes por configuracao + verificacao + CSV):
-  ./mlst "testes_manuais/instancia_1.txt"
-  ./mlst "testes_manuais/instancia_1.txt" 3
+  ./mlst testes_manuais/instancia_1.txt
+  ./mlst testes_manuais/instancia_1.txt 3
+  ./mlst testes_manuais/instancia_1.txt 3 42
 
   Observacao: o segundo parametro (opcional) informa o valor Max de referencia
-  da literatura para calculo automatico do desvio percentual.
+  da literatura para calculo automatico do desvio percentual, e o terceiro
+  parametro (opcional) fixa a semente base (seed) para reprodutibilidade.
 
 b) Execucao por algoritmo individual (conforme interface CLI integrada):
   - Algoritmo Guloso (deterministico):
