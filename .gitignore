@@ -4,6 +4,8 @@
 *.o
 *.obj
 output/
+build/
+mlst
 
 # CSVs temporarios gerados em testes locais
 resultados_execucoes.csv
